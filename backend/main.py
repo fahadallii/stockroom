@@ -62,7 +62,12 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="Stockroom API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(
+    title="Stockroom API",
+    version="1.0.0",
+    lifespan=lifespan,
+    root_path="/api",
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=os.environ.get(
