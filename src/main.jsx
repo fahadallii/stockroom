@@ -679,7 +679,11 @@ function App() {
                       .finally(() => {
                         sessionStorage.removeItem("stockroom-token");
                         setToken("");
+                        setUser(null);
+                        setRole("owner");
+                        setLoaded(false);
                         setProfile(false);
+                        setMobile(false);
                       });
                   }}
                 >
