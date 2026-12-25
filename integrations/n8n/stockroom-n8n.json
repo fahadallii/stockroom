@@ -1,0 +1,54 @@
+{
+  "name": "Stockroom \u2014 Sales and low-stock events",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "stockroom-webhook",
+      "name": "Stockroom Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "stockroom-events",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      }
+    },
+    {
+      "id": "format-notification",
+      "name": "Prepare notification",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        300
+      ],
+      "parameters": {
+        "jsCode": "return items.map(item => { const e = item.json.body; const d = e.data || {}; const title = e.event_type === 'stock.low' ? 'Low stock: ' + d.name : e.event_type === 'sale.completed' ? 'Sale completed' : 'Purchase received'; const message = e.event_type === 'stock.low' ? d.name + ' (' + d.sku + '): ' + d.stock + ' left; reorder at ' + d.reorder_level : 'Order #' + d.order_id + ': PKR ' + d.total + ' \u00b7 ' + d.staff; return {json:{eventId:e.event_id,eventType:e.event_type,title,message,data:d}}; });"
+      }
+    }
+  ],
+  "connections": {
+    "Stockroom Webhook": {
+      "main": [
+        [
+          {
+            "node": "Prepare notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "tags": []
+}

@@ -1,0 +1,22 @@
+{
+  "name": "stockroom",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "setup": "node scripts/setup.mjs",
+    "start:full": "node scripts/setup.mjs && docker compose up --build",
+    "stop:full": "docker compose down",
+    "test:backend": "python -m pytest -q backend"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "lucide-react": "^0.468.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
