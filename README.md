@@ -30,13 +30,13 @@ To choose the initial owner email/name yourself, copy `.env.example` to `.env`, 
 - Authentication: salted scrypt password hashes, hashed random 12-hour session tokens, server-enforced roles, persistent login throttling and logout revocation.
 - Reliability: versioned/checksummed SQL migrations, order idempotency keys, transactional notification outbox and a worker with exponential retry/backoff.
 
-## Demo versus connected app
+## Live connected app
 
-The [web app demo](https://stockroom-platform.vercel.app) is protected by Vercel Authentication; access requires signing in to the Vercel team. It uses browser-local sample records and a demo role switcher. It does not run the Python API or host a PostgreSQL database. Data at that link is not shared across devices and the role switcher is not security.
+Open the [Stockroom web app](https://stockroom-platform.vercel.app). The project is protected by Vercel Authentication, so access requires an authorized Vercel team account. The GitHub repository is public; the app, database credentials, owner password and business data are not public.
 
-The Docker app is the connected application. Its frontend calls the API via same-origin `/api` through Nginx; there is no CORS dependency during normal Docker use. API permissions and PostgreSQL transactions enforce the business rules. The browser refreshes shared state every 15 seconds and when it regains focus; checkout always rechecks current server stock.
+The deployed Vite frontend routes `/api/*` to the FastAPI service. FastAPI connects to the Vercel Marketplace Neon PostgreSQL database. The API health check verifies the database connection. Owner login credentials are the ones configured privately for the deployment; secrets are stored in Vercel environment settings and are not committed to this repository.
 
-FastAPI and PostgreSQL need suitable external hosting to put the connected version online. No production PostgreSQL connection was provided, so a public/shared connected app has not been deployed. The frontend, API, worker and database remain deployable from this source. Use HTTPS for any internet deployment and expose the frontend through a suitable reverse proxy. Do not use the disposable test database for business records.
+The app uses the same API permissions and PostgreSQL transactions as the Docker deployment. The browser refreshes shared state every 15 seconds and when it regains focus; checkout rechecks current server stock. The optional n8n notification worker remains disabled until an HTTPS webhook and shared secret are configured.
 
 ## Why competing sales cannot oversell
 
@@ -81,7 +81,7 @@ python -m pytest -q backend
 
 **Tests truncate application tables. Never use your business DATABASE_URL as TEST_DATABASE_URL.** Integration tests include concurrent competing sales, concurrent identical retries, stock rollback, server-side pricing, repeat lines, retry key conflicts, purchases, stock history, low-stock events, stale edits, staff access, disabled accounts, password changes, session revocation, migration reapplication and mocked webhook retry/delivery. `.github/workflows/ci.yml` runs the suite with a PostgreSQL service when this source is pushed to GitHub.
 
-Verification in this environment: production frontend build and eight database-independent tests passed. The 23 PostgreSQL integration cases are included but were skipped because no database socket is available locally. Uploading the source to a separate Vercel test environment was blocked by automatic approval review; no source was uploaded there. These database integration tests are not claimed to pass.
+Verification: the production Vite build passed; eight database-independent backend tests passed and 23 PostgreSQL integration cases were skipped because Docker/PostgreSQL are unavailable locally. The live site returned HTTP 200, `/api/health` returned `{"status":"ok"}` after connecting to Neon, and an unauthenticated `/api/state` request returned HTTP 401 as expected. The deployment is protected by Vercel Authentication.
 
 ## Development
 
