@@ -32,7 +32,7 @@ To choose the initial owner email/name yourself, copy `.env.example` to `.env`, 
 
 ## Demo versus connected app
 
-The [published web app](https://stockroom-platform.vercel.app) is an interactive frontend **demo** with browser-local sample records and a demo role switcher. It does not run the Python API or host a PostgreSQL database. Data at that link is not shared across devices and the role switcher is not security.
+The [web app demo](https://stockroom-platform.vercel.app) is protected by Vercel Authentication; access requires signing in to the Vercel team. It uses browser-local sample records and a demo role switcher. It does not run the Python API or host a PostgreSQL database. Data at that link is not shared across devices and the role switcher is not security.
 
 The Docker app is the connected application. Its frontend calls the API via same-origin `/api` through Nginx; there is no CORS dependency during normal Docker use. API permissions and PostgreSQL transactions enforce the business rules. The browser refreshes shared state every 15 seconds and when it regains focus; checkout always rechecks current server stock.
 
